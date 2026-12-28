@@ -1,0 +1,300 @@
+---
+/**
+ * Scenario quiz: one question at a time, with the score and explanations only
+ * at the end. Runs entirely in the browser; answers are not sent or stored.
+ */
+import Icon from '../Icon.astro';
+import type { Quiz } from '../../data/quizzes';
+
+interface Props {
+  quiz: Quiz;
+}
+
+const { quiz } = Astro.props;
+const total = quiz.questions.length;
+---
+
+<section class="max-w-3xl" data-quiz aria-label="Quiz">
+  <noscript>
+    <p class="card p-6 text-muted">This quiz needs JavaScript to run.</p>
+  </noscript>
+
+  <div data-intro class="card p-6 sm:p-8" hidden>
+    <h2 class="text-2xl font-semibold">Before you start</h2>
+    <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
+      <li>{total} everyday situations, about 4 minutes.</li>
+      <li>
+        Choose what you would <strong class="text-fg">really</strong> do on a
+        busy day, not what sounds correct.
+      </li>
+      <li>Not every situation is a scam.</li>
+      <li>You get your score and an explanation of each answer at the end.</li>
+    </ul>
+    <p class="mt-5 text-sm text-subtle">
+      Private: your answers stay in this browser tab. Nothing is sent or saved.
+    </p>
+    <button type="button" data-start class="btn-primary mt-6">Start</button>
+  </div>
+
+  <form data-form hidden novalidate>
+    <p class="kicker !text-primary-text" data-progress></p>
+    <div class="mt-3 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+      <div data-bar class="h-full bg-primary transition-[width]"></div>
+    </div>
+    {
+      quiz.questions.map((q, i) => (
+        <fieldset data-question class="mt-8 min-w-0" hidden>
+          <legend class="sr-only">Situation {i + 1}</legend>
+          <p data-focus tabindex="-1" class="text-lg leading-relaxed text-fg outline-none">
+            {q.scenario}
+          </p>
+          {q.message && (
+            <div class="mt-5 max-w-md rounded-2xl rounded-bl-sm border border-line-strong bg-surface-2 p-4">
+              <p class="kicker">{q.message.from}</p>
+              <p class="mt-2 leading-relaxed text-fg">{q.message.text}</p>
+            </div>
+          )}
+          <p class="mt-6 font-heading text-xl font-semibold text-white">{q.ask}</p>
+          <div class="mt-4 space-y-3">
+            {q.options.map((o, j) => (
+              <label class="card-interactive flex cursor-pointer items-start gap-3 p-4 has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-primary-text">
+                <input
+                  type="radio"
+                  name={`q${i}`}
+                  value={j}
+                  class="mt-1 h-4 w-4 shrink-0 accent-primary"
+                />
+                <span class="leading-relaxed text-fg">{o.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+    <p data-error role="alert" class="mt-4 min-h-6 text-sm text-amber"></p>
+    <div class="mt-2 flex justify-between gap-3">
+      <button type="button" data-back class="btn-secondary">Back</button>
+      <button type="submit" data-next class="btn-primary">Next</button>
+    </div>
+  </form>
+
+  <div data-results hidden>
+    <div class="card p-6 sm:p-8">
+      <p class="kicker">Your scam exposure score</p>
+      <h2 data-result-heading tabindex="-1" class="mt-3 outline-none">
+        <span class="block text-5xl font-semibold"
+          ><span data-score></span><span class="text-2xl text-subtle"> / 100</span></span
+        >
+        <span data-band class="mt-3 block text-2xl font-semibold"></span>
+      </h2>
+      <div class="mt-5 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
+        <div data-score-bar class="h-full"></div>
+      </div>
+      <p class="mt-2 flex justify-between font-mono text-xs text-subtle">
+        <span>0 · Harder to scam</span><span>100 · Easier to scam</span>
+      </p>
+      <p data-band-text class="mt-5 leading-relaxed text-muted"></p>
+      <div data-weak hidden class="mt-6 border-l-2 border-amber pl-4">
+        <p class="kicker">Where you are most exposed</p>
+        <ul data-weak-list class="mt-2 space-y-1 text-fg"></ul>
+      </div>
+      <p class="mt-6 text-sm leading-relaxed text-subtle">
+        This score reflects your answers here. It is a guide for learning, not
+        a scientific measurement or a prediction. Anyone can be scammed on the
+        wrong day, and being scammed is never the victim’s fault.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" data-restart class="btn-secondary">Take it again</button>
+        <a href={quiz.other.href} class="btn-primary">{quiz.other.label}</a>
+      </div>
+    </div>
+
+    <h2 class="mt-12 text-2xl font-semibold">Your answers, explained</h2>
+    <ol class="mt-6 space-y-4">
+      {
+        quiz.questions.map((q, i) => (
+          <li data-review class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="kicker">{i + 1} · {q.habit}</p>
+              <p data-verdict class="font-mono text-xs font-medium tracking-wide uppercase" />
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{q.scenario}</p>
+            {q.message && (
+              <p class="mt-2 text-sm leading-relaxed text-muted">“{q.message.text}”</p>
+            )}
+            <p class="mt-4 text-fg">
+              <span class="text-subtle">You chose:</span> <span data-chosen />
+            </p>
+            <p data-why class="mt-2 leading-relaxed text-muted" />
+            <p data-safer class="mt-3 text-fg" hidden>
+              <span class="text-subtle">Safer:</span> <span data-safer-text />
+            </p>
+            <p class="mt-4 border-l-2 border-primary pl-4 leading-relaxed text-fg">
+              {q.takeaway}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="card mt-12 p-6 sm:p-8">
+      <h2 class="flex items-start gap-3 text-xl font-semibold">
+        <Icon name="alert" size={22} class="mt-0.5 shrink-0 text-amber" />
+        {quiz.recovery.title}
+      </h2>
+      <ol class="mt-4 list-decimal space-y-2 pl-5 leading-relaxed text-muted">
+        {quiz.recovery.steps.map((s) => <li>{s}</li>)}
+      </ol>
+    </div>
+
+    <h2 class="mt-12 text-base font-semibold">Further reading</h2>
+    <ul class="mt-3 space-y-2 text-sm">
+      {
+        quiz.sources.map((s) => (
+          <li>
+            <a href={s.url} class="link" target="_blank" rel="noopener">{s.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <script
+    is:inline
+    type="application/json"
+    data-quiz-data
+    set:html={JSON.stringify(
+      quiz.questions.map(({ habit, options }) => ({ habit, options }))
+    ).replace(/</g, '\\u003c')}
+  />
+</section>
+
+<script>
+  import type { QuizQuestion } from '../../data/quizzes';
+
+  const BANDS = [
+    {
+      max: 20,
+      label: 'Lower exposure',
+      color: 'var(--color-primary-text)',
+      text: 'You tend to step outside the message and check for yourself, which defeats most scams. The risk that remains is a bad moment: tired, rushed or worried about someone.',
+    },
+    {
+      max: 50,
+      label: 'Moderate exposure',
+      color: 'var(--color-amber)',
+      text: 'You would catch many scams, but a well-made one could get through. Often the check you chose was one the scammer had prepared for.',
+    },
+    {
+      max: 100,
+      label: 'High exposure',
+      color: '#ff7a7a',
+      text: 'Several of these situations could have cost you money or an account. That is common: they are designed to look reasonable. The explanations below are the most useful part.',
+    },
+  ];
+  const VERDICTS = ['Safe', 'Low risk', 'Risky', 'High risk'];
+  const COLORS = [
+    'var(--color-primary-text)',
+    'var(--color-muted)',
+    'var(--color-amber)',
+    '#ff7a7a',
+  ];
+
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string, el: ParentNode = root) =>
+      el.querySelector<T>(s)!;
+    const data: Pick<QuizQuestion, 'habit' | 'options'>[] = JSON.parse(
+      $('[data-quiz-data]').textContent ?? '[]'
+    );
+    const intro = $('[data-intro]');
+    const form = $<HTMLFormElement>('[data-form]');
+    const results = $('[data-results]');
+    const questions = root.querySelectorAll<HTMLElement>('[data-question]');
+    let current = 0;
+
+    const answer = (i: number) => {
+      const el = form.querySelector<HTMLInputElement>(`input[name="q${i}"]:checked`);
+      return el ? Number(el.value) : -1;
+    };
+
+    function show(i: number) {
+      current = i;
+      questions.forEach((q, n) => (q.hidden = n !== i));
+      $('[data-progress]').textContent = `Situation ${i + 1} of ${data.length}`;
+      $('[data-bar]').style.width = `${((i + 1) / data.length) * 100}%`;
+      $('[data-error]').textContent = '';
+      $('[data-back]').style.visibility = i ? 'visible' : 'hidden';
+      $('[data-next]').textContent = i === data.length - 1 ? 'See my score' : 'Next';
+      $('[data-focus]', questions[i]).focus({ preventScroll: true });
+      form.scrollIntoView({ block: 'start' });
+    }
+
+    function finish() {
+      const chosen = data.map((q, i) => q.options[answer(i)]);
+      const sum = chosen.reduce((n, o) => n + o.risk, 0);
+      const max = data.reduce((n, q) => n + Math.max(...q.options.map((o) => o.risk)), 0);
+      const score = Math.round((sum / max) * 100);
+      const band = BANDS.find((b) => score <= b.max)!;
+
+      $('[data-score]').textContent = String(score);
+      $('[data-band]').textContent = band.label;
+      $('[data-band]').style.color = band.color;
+      $('[data-band-text]').textContent = band.text;
+      $('[data-score-bar]').style.width = `${score}%`;
+      $('[data-score-bar]').style.background = band.color;
+
+      const weak = data
+        .map((q, i) => ({ habit: q.habit, risk: chosen[i].risk }))
+        .filter((w) => w.risk >= 2)
+        .sort((a, b) => b.risk - a.risk)
+        .slice(0, 3);
+      $('[data-weak]').hidden = !weak.length;
+      $('[data-weak-list]').replaceChildren(
+        ...weak.map((w) => {
+          const li = document.createElement('li');
+          li.textContent = w.habit;
+          return li;
+        })
+      );
+
+      root.querySelectorAll<HTMLElement>('[data-review]').forEach((el, i) => {
+        const o = chosen[i];
+        $('[data-verdict]', el).textContent = VERDICTS[o.risk];
+        $('[data-verdict]', el).style.color = COLORS[o.risk];
+        $('[data-chosen]', el).textContent = o.text;
+        $('[data-why]', el).textContent = o.why;
+        $('[data-safer]', el).hidden = o.risk === 0;
+        $('[data-safer-text]', el).textContent =
+          data[i].options.find((x) => x.risk === 0)?.text ?? '';
+      });
+
+      form.hidden = true;
+      results.hidden = false;
+      $('[data-result-heading]').focus({ preventScroll: true });
+      results.scrollIntoView({ block: 'start' });
+    }
+
+    function start() {
+      form.reset();
+      intro.hidden = true;
+      results.hidden = true;
+      form.hidden = false;
+      show(0);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (answer(current) < 0) {
+        $('[data-error]').textContent = 'Choose the answer closest to what you would do.';
+        return;
+      }
+      if (current < data.length - 1) show(current + 1);
+      else finish();
+    });
+    form.addEventListener('change', () => ($('[data-error]').textContent = ''));
+    $('[data-back]').addEventListener('click', () => show(current - 1));
+    $('[data-start]').addEventListener('click', start);
+    $('[data-restart]').addEventListener('click', start);
+    intro.hidden = false;
+  });
+</script>

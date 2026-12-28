@@ -92,6 +92,21 @@ test.describe('FalconProSec site', () => {
     await expect(card.getByRole('link')).toHaveCount(0);
   });
 
+  for (const quiz of ['phishing-awareness-quiz', 'online-shopping-scam-quiz']) {
+    test(`${quiz} requires an answer and ends with a score`, async ({ page }) => {
+      await page.goto(`/tools/${quiz}`);
+      await page.getByRole('button', { name: 'Start' }).click();
+      await page.getByRole('button', { name: 'Next' }).click();
+      await expect(page.getByText('Situation 1 of 8')).toBeVisible();
+      for (let i = 0; i < 8; i++) {
+        await page.locator('[data-question]:visible input').first().check();
+        await page.locator('[data-next]').click();
+      }
+      await expect(page.locator('[data-score]')).toHaveText(/^\d+$/);
+      await expect(page.locator('[data-review]')).toHaveCount(8);
+    });
+  }
+
   test('robots.txt points to the sitemap', async ({ request }) => {
     const res = await request.get('/robots.txt');
     expect(res.ok()).toBeTruthy();

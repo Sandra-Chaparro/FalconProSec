@@ -1,3 +1,6 @@
+import MessageScamQuiz from './MessageScamQuiz.astro';
+import ShoppingScamQuiz from './ShoppingScamQuiz.astro';
+
 /**
  * Registry of working tool components.
  *
@@ -8,5 +11,6 @@
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const TOOL_COMPONENTS: Record<string, any> = {
-  // 'phishing-awareness-quiz': PhishingQuiz,
+  'phishing-awareness-quiz': MessageScamQuiz,
+  'online-shopping-scam-quiz': ShoppingScamQuiz,
 };

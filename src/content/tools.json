@@ -1,15 +1,28 @@
 [
   {
     "id": "phishing-awareness-quiz",
-    "title": "Phishing awareness quiz",
-    "summary": "Look at realistic example messages and decide which ones are suspicious, with an explanation of the warning signs for each.",
+    "title": "Could a message fool you?",
+    "summary": "Delivery texts, WhatsApp codes, calls from “your bank”. Eight realistic situations, then a score showing how exposed you are and why.",
     "question": "What makes a fraudulent message convincing, and which warning signs can people reliably learn to spot?",
     "category": "Human vulnerability",
     "kind": "educational tool",
     "area": "human-vulnerability",
-    "status": "coming-soon",
+    "status": "available",
     "icon": "mail",
-    "featured": true
+    "featured": true,
+    "action": "Take the quiz"
+  },
+  {
+    "id": "online-shopping-scam-quiz",
+    "title": "Would you fall for a fake shop?",
+    "summary": "Phone deals on Facebook, checkout tricks, orders that never arrive. Eight realistic situations, then a score showing how exposed you are and why.",
+    "question": "Why do careful people still pay shops that never deliver, and which checks actually protect them?",
+    "category": "Human vulnerability",
+    "kind": "educational tool",
+    "area": "human-vulnerability",
+    "status": "available",
+    "icon": "alert",
+    "action": "Take the quiz"
   },
   {
     "id": "privacy-checklist",

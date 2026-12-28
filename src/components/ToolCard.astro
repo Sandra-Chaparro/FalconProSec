@@ -67,7 +67,7 @@ const area = getTopic(data.area);
     {
       available ? (
         <>
-          Open tool <span aria-hidden="true">→</span>
+          {data.action}{' '}<span aria-hidden="true">→</span>
         </>
       ) : (
         'In development — not yet functional'

@@ -127,6 +127,8 @@ const tools = defineCollection({
     /** The investigation that created a reason to build it, if any. */
     investigation: reference('investigations').optional(),
     status: z.enum(['available', 'coming-soon']),
+    /** Link text on the card once available, e.g. "Take the quiz". */
+    action: z.string().default('Open tool'),
     icon: z.string().default('wrench'),
     featured: z.boolean().default(false),
   }),
