@@ -61,12 +61,15 @@ src/
 1. Copy `src/content/investigations/_TEMPLATE.md` to a new file. The file name
    becomes the URL, e.g. `what-a-public-email-reveals.md` →
    `/investigations/what-a-public-email-reveals`.
-2. Fill in the frontmatter: `title`, `description`, `question`, `pubDate`,
-   `topic`, `tags`, `sources`.
-3. Write the body under the standard headings: Why this question matters → Evidence →
-   Analysis → Experiment → Insight → Why it matters to people.
+2. Fill in the frontmatter: `title`, `description`, `question`, `status`,
+   `topic`, `tags`, `sources`. `status` is `proposed`, `in-progress` or
+   `published`. Only published investigations get a page, and they need a
+   `pubDate`; the others appear as a card on `/investigations`.
+3. Write the body under the standard headings: Research question →
+   Background and context → Evidence and sources → Analysis and patterns
+   identified → Findings and conclusions → Implications for people and security.
 4. Keep `draft: true` while writing (visible only in `npm run dev`). Set it to
-   `false` to publish. Set `featured: true` to feature it on the home page.
+   `false` to show it on the site. Set `featured: true` to feature it on the home page.
 5. To record a correction, add an entry to `corrections` with a date and note.
 
 Images: put them next to the Markdown file and reference them with

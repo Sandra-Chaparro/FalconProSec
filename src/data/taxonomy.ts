@@ -239,7 +239,7 @@ export interface ResearchQuestion {
 }
 
 /**
- * The research agenda: questions currently being explored. Most are open.
+ * Open questions listed on /investigations and topic pages. Most are open.
  * When an investigation takes one on, set status to 'investigating' and
  * list the investigation id.
  */

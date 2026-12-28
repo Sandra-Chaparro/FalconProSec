@@ -20,9 +20,7 @@ export interface NavItem {
 
 // The logo links home, so there is no separate Home item.
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Research', href: '/research' },
   { label: 'Investigations', href: '/investigations' },
-  { label: 'Findings', href: '/findings' },
   { label: 'Tools', href: '/tools' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
@@ -30,11 +28,9 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const FOOTER_LINKS: { heading: string; links: NavItem[] }[] = [
   {
-    heading: 'Research',
+    heading: 'Explore',
     links: [
-      { label: 'Areas & questions', href: '/research' },
       { label: 'Investigations', href: '/investigations' },
-      { label: 'Findings', href: '/findings' },
       { label: 'Methods', href: '/methods' },
       { label: 'Tools', href: '/tools' },
     ],

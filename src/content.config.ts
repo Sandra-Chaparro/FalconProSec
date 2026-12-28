@@ -44,7 +44,15 @@ const investigations = defineCollection({
          * published reporting, framing a question for future investigation.
          */
         format: z.enum(['investigation', 'brief']).default('investigation'),
-        pubDate: z.coerce.date(),
+        /**
+         * proposed: a question or topic we intend to examine.
+         * in-progress: information is being gathered and analyzed.
+         * published: complete, with its findings available.
+         * Only published investigations get their own page.
+         */
+        status: z.enum(['proposed', 'in-progress', 'published']),
+        /** Required once published. */
+        pubDate: z.coerce.date().optional(),
         updatedDate: z.coerce.date().optional(),
         topic: z.enum(TOPIC_SLUGS),
         // Section categories (e.g. social-engineering) this investigation
@@ -58,37 +66,11 @@ const investigations = defineCollection({
         sources: z.array(source).default([]),
         corrections: z.array(correction).default([]),
       })
-      .refine(heroAltRequired, heroAltMessage),
-});
-
-/**
- * Findings: conclusions or recurring observations that emerge across
- * investigations. Each one links back to the investigations it rests on and
- * states how well supported it is.
- */
-const findings = defineCollection({
-  loader: glob({ pattern: MARKDOWN, base: './src/content/findings' }),
-  schema: z.object({
-    title: z.string(),
-    /** The finding itself, in one or two plain sentences. */
-    statement: z.string(),
-    description: z.string(),
-    /**
-     * emerging: a pattern seen more than once, not yet well supported.
-     * supported: consistent evidence across investigations.
-     * contested: evidence points in different directions.
-     * revised: an earlier version was changed by new evidence.
-     */
-    status: z.enum(['emerging', 'supported', 'contested', 'revised']),
-    areas: z.array(z.enum(TOPIC_SLUGS)).min(1),
-    investigations: z.array(reference('investigations')).min(1),
-    openQuestions: z.array(z.string()).default([]),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    draft: z.boolean().default(false),
-    sources: z.array(source).default([]),
-    corrections: z.array(correction).default([]),
-  }),
+      .refine(heroAltRequired, heroAltMessage)
+      .refine((d) => d.status !== 'published' || !!d.pubDate, {
+        message: 'pubDate is required when status is published.',
+        path: ['pubDate'],
+      }),
 });
 
 const articles = defineCollection({
@@ -142,13 +124,12 @@ const tools = defineCollection({
     ]),
     /** Area of inquiry the tool came out of. */
     area: z.enum(TOPIC_SLUGS),
-    /** The investigation or finding that created a reason to build it, if any. */
+    /** The investigation that created a reason to build it, if any. */
     investigation: reference('investigations').optional(),
-    finding: reference('findings').optional(),
     status: z.enum(['available', 'coming-soon']),
     icon: z.string().default('wrench'),
     featured: z.boolean().default(false),
   }),
 });
 
-export const collections = { investigations, findings, articles, tools };
+export const collections = { investigations, articles, tools };

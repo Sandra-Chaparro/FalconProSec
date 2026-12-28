@@ -34,7 +34,12 @@ const topicRedirects = Object.fromEntries(
 export default defineConfig({
   site: 'https://falconprosec.com',
   trailingSlash: 'never',
-  redirects: topicRedirects,
+  redirects: {
+    ...topicRedirects,
+    // Research and Findings are now part of each investigation.
+    '/research': '/investigations',
+    '/findings': '/investigations',
+  },
   integrations: [
     sitemap({
       // Utility pages that should not appear in search results.

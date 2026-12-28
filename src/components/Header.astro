@@ -5,10 +5,8 @@ import { NAV_ITEMS } from '../config/site';
 import { RESEARCH_QUESTIONS, SECTIONS, TOPICS } from '../data/taxonomy';
 import {
   articleUrl,
-  findingUrl,
   formatLabel,
   getArticles,
-  getFindings,
   getInvestigations,
   getTools,
   investigationUrl,
@@ -19,9 +17,8 @@ const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 
 // Client-side search index across all content types.
-const [investigations, findings, articles, tools] = await Promise.all([
+const [investigations, articles, tools] = await Promise.all([
   getInvestigations(),
-  getFindings(),
   getArticles(),
   getTools(),
 ]);
@@ -32,13 +29,6 @@ const searchIndex = [
     description: i.data.description,
     url: investigationUrl(i),
     keywords: [i.data.topic, i.data.question, ...i.data.tags].join(' '),
-  })),
-  ...findings.map((f) => ({
-    type: 'Finding',
-    title: f.data.title,
-    description: f.data.statement,
-    url: findingUrl(f),
-    keywords: [...f.data.areas, f.data.description].join(' '),
   })),
   ...TOPICS.map((t) => ({
     type: 'Area of inquiry',

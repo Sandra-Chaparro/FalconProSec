@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import ArticleMeta from './ArticleMeta.astro';
 import CategoryList from './CategoryList.astro';
+import InvestigationStatus from './InvestigationStatus.astro';
 import { getTopic } from '../data/taxonomy';
 import {
   formatLabel,
@@ -29,6 +30,7 @@ const format = formatLabel(item);
     <article class="card-interactive relative grid overflow-hidden md:grid-cols-[1.1fr_1fr]">
       <div class="flex flex-col justify-between gap-8 p-6 sm:p-10">
         <div>
+          <InvestigationStatus status={data.status} class="mb-4" />
           <ArticleMeta
             label={`${format} · ${topic?.label ?? data.topic}`}
             pubDate={data.pubDate}
@@ -64,6 +66,7 @@ const format = formatLabel(item);
     </article>
   ) : (
     <article class="card-interactive relative flex h-full flex-col p-6">
+      <InvestigationStatus status={data.status} class="mb-4 self-start" />
       <ArticleMeta
         label={`${format} · ${topic?.label ?? data.topic}`}
         pubDate={data.pubDate}

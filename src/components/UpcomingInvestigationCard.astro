@@ -1,0 +1,35 @@
+---
+/**
+ * A proposed or in-progress investigation. Matches InvestigationCard, but is
+ * not a link and shows its text in full, since there is no page to open yet.
+ */
+import InvestigationStatus from './InvestigationStatus.astro';
+import { getTopic } from '../data/taxonomy';
+import { formatLabel, type UpcomingInvestigation } from '../lib/content';
+
+interface Props {
+  item: UpcomingInvestigation;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { item, headingLevel = 'h3' } = Astro.props;
+const { data } = item;
+const Heading = headingLevel;
+---
+
+<article class="card flex h-full flex-col border-dashed p-6">
+  <InvestigationStatus status={data.status} class="mb-4 self-start" />
+  <p class="font-mono text-xs tracking-wide text-primary-text uppercase">
+    {formatLabel(item)} · {getTopic(data.topic)?.label ?? data.topic}
+  </p>
+  <Heading class="mt-3 text-lg leading-snug font-semibold">
+    {data.title}
+  </Heading>
+  <div class="mt-4 border-l-2 border-primary pl-4">
+    <p class="kicker">The question</p>
+    <p class="mt-1 font-heading text-lg leading-snug text-fg">
+      {data.question}
+    </p>
+  </div>
+  <p class="mt-4 text-sm leading-relaxed text-muted">{data.description}</p>
+</article>

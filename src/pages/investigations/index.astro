@@ -6,19 +6,35 @@ import ResearchQuestionList from '../../components/ResearchQuestionList.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import InvestigationCard from '../../components/InvestigationCard.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import InvestigationStatus from '../../components/InvestigationStatus.astro';
+import UpcomingInvestigationCard from '../../components/UpcomingInvestigationCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { RESEARCH_QUESTIONS, TOPICS } from '../../data/taxonomy';
-import { getInvestigations, pickFeatured } from '../../lib/content';
+import {
+  getInvestigations,
+  getUpcomingInvestigations,
+  pickFeatured,
+} from '../../lib/content';
 
 const investigations = await getInvestigations();
+const upcoming = await getUpcomingInvestigations();
 const lead = pickFeatured(investigations);
 const rest = investigations.filter((i) => i !== lead);
-const usedTopics = new Set(investigations.map((i) => i.data.topic));
-// A preview of the agenda: questions being investigated first, then open ones.
-const agenda = [
+const usedTopics = new Set([
+  ...investigations.map((i) => i.data.topic),
+  ...upcoming.map((i) => i.data.topic),
+]);
+const statuses = [
+  { status: 'proposed', text: 'A question or topic to be examined.' },
+  { status: 'in-progress', text: 'Information is being gathered and analyzed.' },
+  { status: 'published', text: 'Complete, with its findings available.' },
+] as const;
+
+// Questions already taken on first, then open ones.
+const questions = [
   ...RESEARCH_QUESTIONS.filter((q) => q.status === 'investigating'),
   ...RESEARCH_QUESTIONS.filter((q) => q.status === 'open'),
-].slice(0, 6);
+];
 ---
 
 <Layout
@@ -28,7 +44,7 @@ const agenda = [
   <PageHeader
     kicker="Investigations"
     title="Questions, evidence, and what it means for people"
-    description="Each investigation takes one question about how technology affects people and follows the evidence: what is documented, what it suggests, what was tested, and what remains unknown. Briefs are shorter: an analysis of a public case that frames a question for a future investigation. Over time, both are meant to add up to findings."
+    description="Each investigation takes one question about how technology affects people and follows the evidence: what is documented, what it suggests, what was tested, and what remains unknown. Briefs are shorter: an analysis of a public case that frames a question for a future investigation. Findings are published as part of the investigation they come from."
   >
     <div class="mt-8">
       <KnowledgeLoop compact />
@@ -36,11 +52,23 @@ const agenda = [
     <p class="mt-4 text-sm">
       <a href="/methods" class="link">How investigations are conducted</a>
     </p>
+    <dl class="mt-8 flex flex-col gap-3 text-sm lg:flex-row lg:flex-wrap lg:gap-x-8">
+      {
+        statuses.map((s) => (
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <dt>
+              <InvestigationStatus status={s.status} />
+            </dt>
+            <dd class="text-muted">{s.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
   </PageHeader>
 
   <div class="container-site mt-12">
     {
-      investigations.length > 0 ? (
+      investigations.length + upcoming.length > 0 ? (
         <>
           <form
             id="investigation-filter"
@@ -95,6 +123,15 @@ const agenda = [
                 <InvestigationCard item={item} headingLevel="h2" />
               </div>
             ))}
+            {upcoming.map((item) => (
+              <div
+                data-investigation
+                data-topic={item.data.topic}
+                data-search={`${item.data.title} ${item.data.description} ${item.data.question} ${item.data.tags.join(' ')}`.toLowerCase()}
+              >
+                <UpcomingInvestigationCard item={item} headingLevel="h2" />
+              </div>
+            ))}
           </div>
           <p
             id="filter-status"
@@ -120,12 +157,11 @@ const agenda = [
   <section class="container-site mt-24" aria-labelledby="open-questions">
     <SectionHeader
       id="open-questions"
-      kicker="Research agenda"
-      title="What is being explored next"
-      description="Questions from the research agenda. Open questions have not been investigated yet; unresolved parts of each investigation are added here."
-      link={{ href: '/research#agenda-heading', label: 'Full research agenda' }}
+      kicker="Open questions"
+      title="Questions that may become investigations"
+      description="Open questions have not been investigated yet. When an investigation takes one on, it is linked here."
     />
-    <ResearchQuestionList questions={agenda} />
+    <ResearchQuestionList questions={questions} />
     <p class="mt-6 text-sm text-muted">
       Have another question in mind?{' '}
       <a href="/contact?reason=investigation" class="link">Suggest it</a>.

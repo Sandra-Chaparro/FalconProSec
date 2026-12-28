@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const NAV = [
-  'Research',
   'Investigations',
-  'Findings',
   'Tools',
   'About',
   'Contact',
@@ -11,9 +9,7 @@ const NAV = [
 
 const ROUTES = [
   '/',
-  '/research',
   '/investigations',
-  '/findings',
   '/methods',
   '/tools',
   '/security-privacy',
@@ -78,6 +74,22 @@ test.describe('FalconProSec site', () => {
     await expect(page.getByLabel('Reason for contacting')).toHaveValue(
       'correction'
     );
+  });
+
+  for (const old of ['/research', '/findings']) {
+    test(`${old} redirects to investigations`, async ({ page }) => {
+      await page.goto(old);
+      await expect(page).toHaveURL(/\/investigations$/);
+    });
+  }
+
+  test('investigations show their status', async ({ page }) => {
+    await page.goto('/investigations');
+    const card = page.locator('[data-investigation]', {
+      hasText: 'AI, Truth & Human Judgment',
+    });
+    await expect(card.getByText('In progress')).toBeVisible();
+    await expect(card.getByRole('link')).toHaveCount(0);
   });
 
   test('robots.txt points to the sitemap', async ({ request }) => {

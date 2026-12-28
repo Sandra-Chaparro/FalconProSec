@@ -9,6 +9,7 @@ import ResearchConnections from '../components/ResearchConnections.astro';
 import CorrectionsLog from '../components/CorrectionsLog.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import InvestigationCard from '../components/InvestigationCard.astro';
+import InvestigationStatus from '../components/InvestigationStatus.astro';
 import InvestigationQuestion from '../components/InvestigationQuestion.astro';
 import SourcesList from '../components/SourcesList.astro';
 import TableOfContents from '../components/TableOfContents.astro';
@@ -63,6 +64,7 @@ const format = formatLabel(entry);
             { label: data.title },
           ]}
         />
+        <InvestigationStatus status={data.status} class="mb-4" />
         <ArticleMeta
           label={`${format} · ${topic?.label ?? data.topic}`}
           labelHref={`/investigations/topic/${data.topic}`}

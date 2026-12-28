@@ -1,9 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sectionCategorySlugs, type SectionSlug } from '../data/taxonomy';
 
-export type Investigation = CollectionEntry<'investigations'>;
+type InvestigationEntry = CollectionEntry<'investigations'>;
+/** A published investigation: it has a page and a date. */
+export type Investigation = InvestigationEntry & { data: { pubDate: Date } };
+/** Proposed or in progress: listed as a card, without a page. */
+export type UpcomingInvestigation = InvestigationEntry;
+export type InvestigationStatus = InvestigationEntry['data']['status'];
 export type Article = CollectionEntry<'articles'>;
-export type Finding = CollectionEntry<'findings'>;
 export type Tool = CollectionEntry<'tools'>;
 
 /** Drafts are visible while running `npm run dev`, never in a production build. */
@@ -14,30 +18,32 @@ const byNewest = (
   b: { data: { pubDate: Date } }
 ) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 
+export function isPublished(item: InvestigationEntry): item is Investigation {
+  return item.data.status === 'published' && !!item.data.pubDate;
+}
+
+/** Published investigations, newest first. */
 export async function getInvestigations(): Promise<Investigation[]> {
   const entries = await getCollection(
     'investigations',
     ({ data }) => showDrafts || !data.draft
   );
-  return entries.sort(byNewest);
+  return entries.filter(isPublished).sort(byNewest);
 }
 
-export async function getFindings(): Promise<Finding[]> {
+/** Investigations not yet published: in progress first, then proposed. */
+export async function getUpcomingInvestigations(): Promise<
+  UpcomingInvestigation[]
+> {
   const entries = await getCollection(
-    'findings',
-    ({ data }) => showDrafts || !data.draft
+    'investigations',
+    ({ data }) => data.status !== 'published' && (showDrafts || !data.draft)
   );
-  return entries.sort(byNewest);
-}
-
-export function findingUrl(item: Finding): string {
-  return `/findings/${item.id}`;
-}
-
-/** Findings that draw on a given investigation. */
-export async function findingsForInvestigation(id: string): Promise<Finding[]> {
-  return (await getFindings()).filter((f) =>
-    f.data.investigations.some((ref) => ref.id === id)
+  return entries.sort(
+    (a, b) =>
+      Number(a.data.status === 'proposed') -
+        Number(b.data.status === 'proposed') ||
+      a.data.title.localeCompare(b.data.title)
   );
 }
 
@@ -92,7 +98,7 @@ export function articleUrl(article: Article): string {
 }
 
 /** "Brief" or "Investigation", for labels. */
-export function formatLabel(item: Investigation): 'Brief' | 'Investigation' {
+export function formatLabel(item: InvestigationEntry): 'Brief' | 'Investigation' {
   return item.data.format === 'brief' ? 'Brief' : 'Investigation';
 }
 

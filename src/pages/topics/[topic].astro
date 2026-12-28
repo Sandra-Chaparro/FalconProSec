@@ -2,14 +2,18 @@
 import Layout from '../../layouts/Layout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import EmptyState from '../../components/EmptyState.astro';
-import FindingCard from '../../components/FindingCard.astro';
 import InvestigationQuestion from '../../components/InvestigationQuestion.astro';
 import ResearchQuestionList from '../../components/ResearchQuestionList.astro';
 import InvestigationCard from '../../components/InvestigationCard.astro';
+import UpcomingInvestigationCard from '../../components/UpcomingInvestigationCard.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { TOPICS, questionsForArea } from '../../data/taxonomy';
-import { getArticles, getFindings, getInvestigations } from '../../lib/content';
+import {
+  getArticles,
+  getInvestigations,
+  getUpcomingInvestigations,
+} from '../../lib/content';
 
 export function getStaticPaths() {
   return TOPICS.map((topic) => ({
@@ -25,22 +29,23 @@ const investigations = (await getInvestigations()).filter(
 const articles = (await getArticles()).filter((a) =>
   a.data.topics.includes(topic.slug)
 );
-const findings = (await getFindings()).filter((f) =>
-  (f.data.areas as string[]).includes(topic.slug)
+const upcoming = (await getUpcomingInvestigations()).filter(
+  (i) => i.data.topic === topic.slug
 );
 const questions = questionsForArea(topic.slug);
-const empty = investigations.length === 0 && articles.length === 0;
+const empty =
+  investigations.length + upcoming.length + articles.length === 0;
 ---
 
 <Layout
   title={topic.label}
-  description={`${topic.inquiry} Research questions, investigations and findings on ${topic.label} at FalconProSec.`}
+  description={`${topic.inquiry} Investigations and open questions on ${topic.label} at FalconProSec.`}
 >
   <PageHeader
     kicker="Area of inquiry"
     title={topic.label}
     description={topic.description}
-    breadcrumbs={[{ label: 'Research', href: '/research' }, { label: topic.label }]}
+    breadcrumbs={[{ label: 'Investigations', href: '/investigations' }, { label: topic.label }]}
   >
     <div class="mt-8 max-w-3xl">
       <InvestigationQuestion label="What this area is trying to understand" question={topic.inquiry} />
@@ -50,18 +55,6 @@ const empty = investigations.length === 0 && articles.length === 0;
     </p>
   </PageHeader>
   <div class="container-site mt-12 space-y-16">
-    {
-      findings.length > 0 && (
-        <section aria-labelledby="findings-heading">
-          <SectionHeader id="findings-heading" title="Findings" />
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {findings.map((f) => (
-              <FindingCard item={f} />
-            ))}
-          </div>
-        </section>
-      )
-    }
     {
       empty ? (
         <EmptyState
@@ -74,12 +67,15 @@ const empty = investigations.length === 0 && articles.length === 0;
         />
       ) : (
         <>
-          {investigations.length > 0 && (
+          {investigations.length + upcoming.length > 0 && (
             <section aria-labelledby="inv-heading">
               <SectionHeader id="inv-heading" title="Investigations" />
               <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {investigations.map((item) => (
                   <InvestigationCard item={item} />
+                ))}
+                {upcoming.map((item) => (
+                  <UpcomingInvestigationCard item={item} />
                 ))}
               </div>
             </section>
@@ -103,8 +99,8 @@ const empty = investigations.length === 0 && articles.length === 0;
           <SectionHeader
             id="questions-heading"
             title="Questions being explored"
-            description="From the research agenda. Open questions have not been investigated yet."
-            link={{ href: '/research#agenda-heading', label: 'Full research agenda' }}
+            description="Open questions have not been investigated yet."
+            link={{ href: '/investigations#open-questions', label: 'All open questions' }}
           />
           <ResearchQuestionList questions={questions} showArea={false} />
         </section>

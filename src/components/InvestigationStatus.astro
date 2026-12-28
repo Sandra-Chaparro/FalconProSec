@@ -1,0 +1,19 @@
+---
+import Badge from './Badge.astro';
+import type { InvestigationStatus } from '../lib/content';
+
+interface Props {
+  status: InvestigationStatus;
+  class?: string;
+}
+
+const { status, class: className } = Astro.props;
+const styles = {
+  proposed: { label: 'Proposed', tone: 'neutral' },
+  'in-progress': { label: 'In progress', tone: 'amber' },
+  published: { label: 'Published', tone: 'blue' },
+} as const;
+const { label, tone } = styles[status];
+---
+
+<Badge tone={tone} class={className}>{label}</Badge>

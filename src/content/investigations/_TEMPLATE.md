@@ -8,6 +8,13 @@ question: 'The specific question this investigation answers?'
 # investigation = original work (evidence across sources, analysis, testing)
 # brief         = short analysis of a public case from published reporting
 format: investigation
+# proposed    = a question or topic you intend to examine
+# in-progress = information is being gathered and analyzed
+# published   = complete, with its findings available
+# Proposed and in-progress investigations appear as a card only. The page
+# below is created when status is published.
+status: proposed
+# pubDate is required once published
 pubDate: 2026-01-01
 # updatedDate: 2026-01-15
 # topic: human-vulnerability | trust-identity | ai-decision-making | human-connections | human-safety
@@ -20,7 +27,7 @@ tags: ['example-tag']
 # heroImage: ./images/my-image.jpg   # stored next to this file
 # heroAlt: 'Describe the image for screen readers'
 featured: false
-draft: true # set to false when ready to publish
+draft: true # set to false to show it on the site, at any status
 sources:
   - title: 'Title of the source document or page'
     url: 'https://example.org/source'
@@ -38,19 +45,19 @@ the human questions, though: who is affected, how, and what could reduce it.
 Label interpretation and hypothesis as such. Do not present them as fact.
 -->
 
-## Why this question matters
+## Research question
 
-The context a reader needs, and why the question is worth asking now.
+The question in full, who it affects, and why it is worth asking now.
 
-## Who can be affected, and how
+## Background and context
 
-The people exposed to this problem, how it reaches them, and why some are more exposed than others.
+What a reader needs to know first: how the technology works, what is already known, and who is exposed to the problem.
 
-## Evidence
+## Evidence and sources
 
-What was examined and how. Link every factual claim to a source.
+What was examined and how, including anything built or tested. Link every factual claim to a source.
 
-## Analysis
+## Analysis and patterns identified
 
 Look at the problem from each perspective it needs:
 
@@ -58,20 +65,12 @@ Look at the problem from each perspective it needs:
 - **Human behavior:** what people do, or are led to do, and why.
 - **Assumptions exploited:** what trust, habit or vulnerability is being relied on.
 
-Be explicit about what is confirmed, what is interpretation, and what is uncertain.
+Describe any patterns that recur, and be explicit about what is confirmed, what is interpretation, and what is uncertain.
 
-## Experiment
+## Findings and conclusions
 
-What was built, tested or simulated to see the problem in practice (a controlled environment, a prototype, a walkthrough). Leave this section out if there was no experiment.
+What the evidence supports, how confident that is, what would change it, and what remains unknown.
 
-## Insight
+## Implications for people and security
 
-What was learned, including what was surprising.
-
-## What could reduce the risk
-
-What people, organisations or designers could realistically do, and the limits of each option.
-
-## What remains unknown
-
-The questions this investigation leaves open. These feed the research agenda and future investigations.
+What this means for the people affected, and what individuals, organisations or designers could realistically do about it.

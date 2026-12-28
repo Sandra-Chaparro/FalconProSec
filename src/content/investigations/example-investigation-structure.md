@@ -2,6 +2,7 @@
 title: '[Example structure — not published]'
 description: 'A layout preview showing how an investigation page is structured. This draft is only visible in local development and is never included in the published site.'
 question: '[The question the investigation sets out to answer goes here]'
+status: published
 pubDate: 2026-10-01
 topic: human-vulnerability
 tags: ['example']
@@ -17,26 +18,26 @@ corrections:
 
 This is a placeholder used to preview the investigation layout during development. Delete it, or keep it as a reference — drafts are never published.
 
-## Why this question matters
+## Research question
 
-[Why this question matters and who it affects.]
+[The question, who it affects, and why it matters.]
 
-## Evidence
+## Background and context
+
+[What a reader needs to know first.]
+
+## Evidence and sources
 
 [What was examined and how. Each claim should point to a listed source.]
 
-## Analysis
+## Analysis and patterns identified
 
-[What the evidence supports, separating what is confirmed from what is uncertain.]
+[What the evidence suggests, separating what is confirmed from what is uncertain.]
 
-## Experiment
+## Findings and conclusions
 
-[What was built or tested to see the problem in practice.]
+[What can reasonably be concluded, and what remains open.]
 
-## Insight
-
-[What was learned, and what remains open.]
-
-## Why it matters to people
+## Implications for people and security
 
 [Consequences for the people affected, and what can realistically be done.]

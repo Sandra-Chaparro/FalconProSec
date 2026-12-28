@@ -6,7 +6,7 @@ import Disclaimer from '../components/Disclaimer.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import InvestigationQuestion from '../components/InvestigationQuestion.astro';
 import { getTopic } from '../data/taxonomy';
-import { findingUrl, investigationUrl, type Tool } from '../lib/content';
+import { investigationUrl, isPublished, type Tool } from '../lib/content';
 import { getEntry } from 'astro:content';
 
 interface Props {
@@ -17,12 +17,13 @@ const { tool } = Astro.props;
 const { data } = tool;
 const available = data.status === 'available';
 const area = getTopic(data.area);
-const visible = <T extends { data: { draft: boolean } }>(e: T | undefined) =>
-  e && (import.meta.env.DEV || !e.data.draft) ? e : undefined;
-const investigation = visible(
-  data.investigation ? await getEntry(data.investigation) : undefined
-);
-const finding = visible(data.finding ? await getEntry(data.finding) : undefined);
+const entry = data.investigation
+  ? await getEntry(data.investigation)
+  : undefined;
+const investigation =
+  entry && isPublished(entry) && (import.meta.env.DEV || !entry.data.draft)
+    ? entry
+    : undefined;
 ---
 
 <Layout
@@ -114,22 +115,12 @@ const finding = visible(data.finding ? await getEntry(data.finding) : undefined)
             </div>
           )
         }
-        {
-          finding && (
-            <div class="flex flex-wrap gap-x-2">
-              <dt class="text-subtle">Tests the finding:</dt>
-              <dd>
-                <a href={findingUrl(finding)} class="link">{finding.data.title}</a>
-              </dd>
-            </div>
-          )
-        }
       </dl>
       <p class="mt-4 text-sm leading-relaxed text-muted">
         {
-          investigation || finding
+          investigation
             ? 'It exists to examine a question the research raised, not to demonstrate a technique.'
-            : 'It starts from a question on the research agenda. It is not yet linked to a published investigation; when one gives it a sharper purpose, the link will appear here.'
+            : 'It starts from an open question. It is not yet linked to a published investigation; when one gives it a sharper purpose, the link will appear here.'
         }{' '}
         Tools are educational and experimental, not a replacement for a
         professional security assessment, and each one explains how it handles
